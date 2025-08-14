@@ -1,0 +1,421 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>艺术旅行 - 专为艺术生打造</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    .hero { 
+      background: linear-gradient(to bottom, rgba(0,0,0,0.6), rgba(0,0,0,0.1)), url('https://images.unsplash.com/photo-1506748686214-e9df14d4d9d0?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80'); 
+      background-size: cover; 
+      background-position: center; 
+    }
+    .page { display: none; }
+    .page.active { display: block; }
+    .smooth-scroll { scroll-behavior: smooth; }
+    .card { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+    .card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+    .highlight-img { height: 200px; object-fit: cover; }
+    .showcase-img { height: 300px; object-fit: cover; }
+    .cta-button { transition: transform 0.2s ease; }
+    .cta-button:hover { transform: scale(1.05); }
+    .fade-in { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body class="bg-white text-gray-800 smooth-scroll">
+  <!-- 导航栏 -->
+  <nav class="fixed top-0 left-0 right-0 bg-white/80 backdrop-blur-md shadow-sm z-50">
+    <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+      <h1 class="text-2xl font-light tracking-wide">艺术旅行</h1>
+      <div class="space-x-8 text-sm font-medium">
+        <a href="#home" class="nav-link hover:text-blue-600 transition" data-page="home">首页</a>
+        <a href="#trips" class="nav-link hover:text-blue-600 transition" data-page="trips">行程</a>
+        <a href="#partners" class="nav-link hover:text-blue-600 transition" data-page="partners">合作院校</a>
+        <a href="#showcase" class="nav-link hover:text-blue-600 transition" data-page="showcase">研学风采</a>
+        <a href="#company" class="nav-link hover:text-blue-600 transition" data-page="company">企业介绍</a>
+        <a href="#contact" class="nav-link hover:text-blue-600 transition" data-page="contact">联系</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 页面容器 -->
+  <div id="page-container">
+    <!-- 首页 -->
+    <section id="home" class="page active">
+      <!-- 英雄区 -->
+      <div class="hero h-screen flex items-center justify-center text-white text-center">
+        <div class="max-w-4xl px-6">
+          <h2 class="text-5xl md:text-6xl font-bold mb-6 tracking-tight animate-fade-in">点燃你的艺术灵感</h2>
+          <p class="text-xl md:text-2xl mb-8 font-light">专为大学艺术专业学生打造的全球艺术旅行，融合文化探索与创作实践。</p>
+          <div class="flex justify-center space-x-4">
+            <a href="#trips" class="nav-link cta-button bg-white text-black px-8 py-3 rounded-full font-medium hover:bg-gray-200 transition" data-page="trips">探索行程</a>
+            <a href="#contact" class="nav-link cta-button bg-transparent border-2 border-white text-white px-8 py-3 rounded-full font-medium hover:bg-white hover:text-black transition" data-page="contact">立即申请</a>
+          </div>
+        </div>
+      </div>
+      <!-- 项目亮点 -->
+      <div class="py-20 bg-gray-50">
+        <div class="container mx-auto px-6">
+          <h2 class="text-4xl font-light text-center mb-12 tracking-wide">为什么选择艺术旅行</h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="card bg-white rounded-xl shadow-lg overflow-hidden fade-in">
+              <img src="https://images.unsplash.com/photo-1516321310768-61c5a74b2e44?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="专业指导" class="w-full highlight-img">
+              <div class="p-6">
+                <h3 class="text-xl font-medium mb-2">专业艺术指导</h3>
+                <p class="text-gray-600">由艺术院校教授与本地专家带队，提供学术讲座与实践工作坊，助力作品集提升。</p>
+              </div>
+            </div>
+            <div class="card bg-white rounded-xl shadow-lg overflow-hidden fade-in">
+              <img src="https://images.unsplash.com/photo-1518998053901-5348d3961a04?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="文化沉浸" class="w-full highlight-img">
+              <div class="p-6">
+                <h3 class="text-xl font-medium mb-2">深度文化沉浸</h3>
+                <p class="text-gray-600">走进世界顶级艺术殿堂，体验当地文化，激发跨文化创作灵感。</p>
+              </div>
+            </div>
+            <div class="card bg-white rounded-xl shadow-lg overflow-hidden fade-in">
+              <img src="https://images.unsplash.com/photo-1507838153414-b4b713384a76?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="全球视野" class="w-full highlight-img">
+              <div class="p-6">
+                <h3 class="text-xl font-medium mb-2">拓展全球视野</h3>
+                <p class="text-gray-600">与国际艺术生交流，参与跨国项目，增强未来职业竞争力。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- 合作院校预览 -->
+      <div class="py-20">
+        <div class="container mx-auto px-6">
+          <h2 class="text-4xl font-light text-center mb-12 tracking-wide">合作院校</h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="card bg-white rounded-xl shadow-lg overflow-hidden fade-in">
+              <img src="https://images.unsplash.com/photo-1523050854058-8df90110c9f1?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="西安美术学院" class="w-full highlight-img">
+              <div class="p-6">
+                <h3 class="text-xl font-medium mb-2">西安美术学院</h3>
+                <p class="text-gray-600">中国顶尖艺术学府，合作提供艺术史与实践课程，学生参与巴黎与京都行程。</p>
+              </div>
+            </div>
+            <div class="card bg-white rounded-xl shadow-lg overflow-hidden fade-in">
+              <img src="https://images.unsplash.com/photo-1562774053-701939374585?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="中央美术学院" class="w-full highlight-img">
+              <div class="p-6">
+                <h3 class="text-xl font-medium mb-2">中央美术学院</h3>
+                <p class="text-gray-600">联合设计佛罗伦萨行程，融入专业素描与雕塑工作坊，提升学生创作能力。</p>
+              </div>
+            </div>
+            <div class="card bg-white rounded-xl shadow-lg overflow-hidden fade-in">
+              <img src="https://images.unsplash.com/photo-1519451241324-20b4ea2e0164?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="中国美术学院" class="w-full highlight-img">
+              <div class="p-6">
+                <h3 class="text-xl font-medium mb-2">中国美术学院</h3>
+                <p class="text-gray-600">参与东方美学课程设计，学生作品展与京都行程深度结合。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- 研学风采预览 -->
+      <div class="py-20 bg-gray-50">
+        <div class="container mx-auto px-6">
+          <h2 class="text-4xl font-light text-center mb-12 tracking-wide">研学风采</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div class="card bg-white rounded-xl shadow-lg overflow-hidden fade-in">
+              <img src="https://images.unsplash.com/photo-1516321497487-e288fb19713f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="巴黎学生作品" class="w-full showcase-img">
+              <div class="p-6">
+                <h3 class="text-xl font-medium mb-2">巴黎卢浮宫素描</h3>
+                <p class="text-gray-600">学生在卢浮宫现场创作的素描作品，指导老师给予高度评价，入选年度作品展。</p>
+              </div>
+            </div>
+            <div class="card bg-white rounded-xl shadow-lg overflow-hidden fade-in">
+              <img src="https://images.unsplash.com/photo-1515161318566-8b7ad61d9bc1?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="京都茶道体验" class="w-full showcase-img">
+              <div class="p-6">
+                <h3 class="text-xl font-medium mb-2">京都茶道与禅画</h3>
+                <p class="text-gray-600">学生参与传统茶道工作坊，创作禅意绘画，体验东方艺术的静谧之美。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 合作院校详情页面 -->
+    <section id="partners" class="page py-20 bg-gray-50">
+      <div class="container mx-auto px-6 max-w-4xl">
+        <h2 class="text-4xl font-light mb-8 tracking-wide text-center">合作院校介绍</h2>
+        <div class="space-y-12">
+          <div class="card bg-white rounded-xl shadow-lg overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1523050854058-8df90110c9f1?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="西安美术学院" class="w-full h-48 object-cover">
+            <div class="p-6">
+              <h3 class="text-2xl font-medium mb-4">西安美术学院</h3>
+              <p class="text-lg text-gray-600 mb-4">西安美术学院是中国西北地区唯一的专业美术高等学府，成立于1949年。学院以中国画、油画、版画等专业闻名，拥有国家级重点学科。</p>
+              <p class="text-lg text-gray-600 mb-4">在艺术旅行项目中，西安美术学院合作提供巴黎艺术之旅的艺术史课程和现场创作指导，帮助学生深入理解西方艺术传统，并将其融入东方美学视角。</p>
+              <p class="text-lg text-gray-600">合作亮点：学生可获得学院认证的研学证书，提升简历竞争力。</p>
+            </div>
+          </div>
+          <div class="card bg-white rounded-xl shadow-lg overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1562774053-701939374585?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="中央美术学院" class="w-full h-48 object-cover">
+            <div class="p-6">
+              <h3 class="text-2xl font-medium mb-4">中央美术学院</h3>
+              <p class="text-lg text-gray-600 mb-4">中央美术学院位于北京，是中国最高美术学府之一，成立于1918年。学院以雕塑、设计和当代艺术著称。</p>
+              <p class="text-lg text-gray-600 mb-4">合作于佛罗伦萨文艺复兴行程，中央美术学院教授亲自设计雕塑工作坊，学生可学习米开朗琪罗技法，并创作个人作品。</p>
+              <p class="text-lg text-gray-600">合作亮点：提供研究生专属讨论会，探讨文艺复兴对当代中国艺术的影响。</p>
+            </div>
+          </div>
+          <div class="card bg-white rounded-xl shadow-lg overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1519451241324-20b4ea2e0164?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="中国美术学院" class="w-full h-48 object-cover">
+            <div class="p-6">
+              <h3 class="text-2xl font-medium mb-4">中国美术学院</h3>
+              <p class="text-lg text-gray-600 mb-4">中国美术学院位于杭州，成立于1928年，以国画和书法专业领先全国。</p>
+              <p class="text-lg text-gray-600 mb-4">在京都传统艺术行程中，中国美术学院融入东方美学课程，学生学习茶道并创作禅意绘画，结合中日艺术比较。</p>
+              <p class="text-lg text-gray-600">合作亮点：组织学生作品展，优秀作品可在中国美术学院美术馆展出。</p>
+            </div>
+          </div>
+        </div>
+        <div class="text-center mt-8">
+          <button class="nav-link text-blue-600 font-medium hover:underline" data-page="home">返回首页</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 研学风采详情页面 -->
+    <section id="showcase" class="page py-20 bg-gray-50">
+      <div class="container mx-auto px-6 max-w-4xl">
+        <h2 class="text-4xl font-light mb-8 tracking-wide text-center">研学风采案例</h2>
+        <div class="space-y-12">
+          <div class="card bg-white rounded-xl shadow-lg overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1516321497487-e288fb19713f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="西安美术学院巴黎案例" class="w-full h-48 object-cover">
+            <div class="p-6">
+              <h3 class="text-2xl font-medium mb-4">西安美术学院 - 巴黎艺术之旅</h3>
+              <p class="text-lg text-gray-600 mb-4">2024年，西安美术学院20名学生参与巴黎行程，在卢浮宫现场素描达·芬奇作品。学生小王创作的《蒙娜丽莎变奏》获得教授好评，并入选学院年度展。</p>
+              <p class="text-lg text-gray-600">案例亮点：学生通过工作坊提升油画技法，作品集质量显著提高。</p>
+            </div>
+          </div>
+          <div class="card bg-white rounded-xl shadow-lg overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1502602898650-3e38348a12c1?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="中央美术学院佛罗伦萨案例" class="w-full h-48 object-cover">
+            <div class="p-6">
+              <h3 class="text-2xl font-medium mb-4">中央美术学院 - 佛罗伦萨文艺复兴</h3>
+              <p class="text-lg text-gray-600 mb-4">2023年，中央美术学院15名研究生探访乌菲兹美术馆，参与雕塑实践。学生小李的米开朗琪罗风格雕塑作品被选为项目代表作。</p>
+              <p class="text-lg text-gray-600">案例亮点：讨论会激发学生对当代雕塑的创新思考，多人获得国际艺术奖学金。</p>
+            </div>
+          </div>
+          <div class="card bg-white rounded-xl shadow-lg overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1493976040374-85c8e12f2c0e?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="中国美术学院京都案例" class="w-full h-48 object-cover">
+            <div class="p-6">
+              <h3 class="text-2xl font-medium mb-4">中国美术学院 - 京都传统艺术</h3>
+              <p class="text-lg text-gray-600 mb-4">2024年，中国美术学院25名学生体验京都茶道，创作禅意国画。学生小张的作品《禅茶一味》在中日艺术交流展中展出。</p>
+              <p class="text-lg text-gray-600">案例亮点：跨文化课程帮助学生融合中日美学，多人发表相关论文。</p>
+            </div>
+          </div>
+        </div>
+        <div class="text-center mt-8">
+          <button class="nav-link text-blue-600 font-medium hover:underline" data-page="home">返回首页</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 行程展示 -->
+    <section id="trips" class="page py-20">
+      <div class="container mx-auto px-6">
+        <h2 class="text-4xl font-light text-center mb-12 tracking-wide">精选艺术之旅</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div class="card bg-white rounded-xl shadow-lg overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1433086966358-54859d0ed716?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="巴黎" class="w-full h-48 object-cover">
+            <div class="p-6">
+              <h3 class="text-2xl font-medium mb-2">巴黎艺术之旅</h3>
+              <p class="text-gray-600 mb-4">深入卢浮宫与奥赛博物馆，结合艺术史讲座与现场创作工作坊。</p>
+              <button class="nav-link text-blue-600 font-medium hover:underline" data-page="paris">详情 →</button>
+            </div>
+          </div>
+          <div class="card bg-white rounded-xl shadow-lg overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1519671482749-f0461f351b9d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="佛罗伦萨" class="w-full h-48 object-cover">
+            <div class="p-6">
+              <h3 class="text-2xl font-medium mb-2">佛罗伦萨文艺复兴</h3>
+              <p class="text-gray-600 mb-4">探访乌菲兹美术馆，参与素描与雕塑实践，深度研究机会。</p>
+              <button class="nav-link text-blue-600 font-medium hover:underline" data-page="florence">详情 →</button>
+            </div>
+          </div>
+          <div class="card bg-white rounded-xl shadow-lg overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1528164344705-7da73d3cae38?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="京都" class="w-full h-48 object-cover">
+            <div class="p-6">
+              <h3 class="text-2xl font-medium mb-2">京都传统艺术</h3>
+              <p class="text-gray-600 mb-4">体验茶道与禅意绘画，融入东方美学课程，拓展国际视野。</p>
+              <button class="nav-link text-blue-600 font-medium hover:underline" data-page="kyoto">详情 →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 行程详情页面 -->
+    <section id="paris" class="page py-20 bg-gray-50">
+      <div class="container mx-auto px-6 max-w-4xl">
+        <h2 class="text-4xl font-light mb-8 tracking-wide">巴黎艺术之旅</h2>
+        <img src="https://images.unsplash.com/photo-1502602898650-3e38348a12c1?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="巴黎详情" class="w-full h-64 object-cover rounded-lg mb-6">
+        <p class="text-lg text-gray-600 mb-4">深入探索巴黎的艺术精髓，参观卢浮宫、奥赛博物馆和蓬皮杜中心。行程包括：</p>
+        <ul class="list-disc list-inside text-gray-600 mb-6">
+          <li>专业艺术史讲座，由巴黎本地艺术学者主讲</li>
+          <li>现场素描与绘画工作坊，指导老师为艺术院校教授</li>
+          <li>夜游塞纳河，感受巴黎的艺术氛围</li>
+          <li>适合人群：本科及以上艺术专业学生，需提交作品集</li>
+        </ul>
+        <button class="nav-link bg-blue-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-blue-700 transition" data-page="contact">立即申请</button>
+        <button class="nav-link text-blue-600 font-medium hover:underline ml-4" data-page="trips">返回行程</button>
+      </div>
+    </section>
+    <section id="florence" class="page py-20 bg-gray-50">
+      <div class="container mx-auto px-6 max-w-4xl">
+        <h2 class="text-4xl font-light mb-8 tracking-wide">佛罗伦萨文艺复兴</h2>
+        <img src="https://images.unsplash.com/photo-1519408299519-3b26f6c3130e?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="佛罗伦萨详情" class="w-full h-64 object-cover rounded-lg mb-6">
+        <p class="text-lg text-gray-600 mb-4">沉浸于文艺复兴发源地，探访乌菲兹美术馆与圣母百花大教堂。行程亮点：</p>
+        <ul class="list-disc list-inside text-gray-600 mb-6">
+          <li>专业导览，解析达芬奇、米开朗琪罗等大师作品</li>
+          <li>雕塑与素描实践，结合当地艺术传统</li>
+          <li>研究生专属：艺术史研究讨论会</li>
+          <li>适合人群：艺术史或实践方向学生，需提交申请</li>
+        </ul>
+        <button class="nav-link bg-blue-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-blue-700 transition" data-page="contact">立即申请</button>
+        <button class="nav-link text-blue-600 font-medium hover:underline ml-4" data-page="trips">返回行程</button>
+      </div>
+    </section>
+    <section id="kyoto" class="page py-20 bg-gray-50">
+      <div class="container mx-auto px-6 max-w-4xl">
+        <h2 class="text-4xl font-light mb-8 tracking-wide">京都传统艺术</h2>
+        <img src="https://images.unsplash.com/photo-1493976040374-85c8e12f2c0e?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="京都详情" class="w-full h-64 object-cover rounded-lg mb-6">
+        <p class="text-lg text-gray-600 mb-4">体验日本传统美学，探索京都的寺庙与工艺文化。行程包括：</p>
+        <ul class="list-disc list-inside text-gray-600 mb-6">
+          <li>茶道与禅意绘画工作坊，由日本传统艺术家指导</li>
+          <li>参观金阁寺与清水寺，结合东方美学课程</li>
+          <li>跨文化交流，适合拓展国际视野的艺术生</li>
+          <li>适合人群：对东方艺术感兴趣的学生，需提交作品集</li>
+        </ul>
+        <button class="nav-link bg-blue-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-blue-700 transition" data-page="contact">立即申请</button>
+        <button class="nav-link text-blue-600 font-medium hover:underline ml-4" data-page="trips">返回行程</button>
+      </div>
+    </section>
+
+    <!-- 企业介绍 -->
+    <section id="company" class="page py-20 bg-gray-50">
+      <div class="container mx-auto px-6 max-w-4xl">
+        <h2 class="text-4xl font-light mb-8 tracking-wide text-center">企业介绍</h2>
+        <div class="space-y-8">
+          <div>
+            <h3 class="text-2xl font-medium mb-4">我们的使命</h3>
+            <p class="text-lg text-gray-600">艺术旅行由一群热爱艺术的教育者与旅行专家于2020年创立，旨在为大学艺术专业学生提供独特的文化与创作体验。我们相信，旅行不仅是探索，更是激发灵感与学术成长的契机。我们的项目结合艺术史、实践工作坊与全球视野，助力学生在艺术道路上更进一步。</p>
+          </div>
+          <div>
+            <h3 class="text-2xl font-medium mb-4">为何选择我们</h3>
+            <p class="text-lg text-gray-600">我们专注于艺术专业学生的需求，提供定制化的行程与专业指导。所有项目由艺术院校教授与本地专家联合设计，确保学术深度与文化沉浸。行程时长7-14天，费用透明，包含住宿、导览与工作坊材料。申请者需提交作品集与简短动机信，优先考虑有国际交流兴趣的学生。</p>
+          </div>
+          <div>
+            <h3 class="text-2xl font-medium mb-4">我们的团队</h3>
+            <p class="text-lg text-gray-600">我们的团队由艺术史学者、职业艺术家和资深旅行策划师组成，拥有丰富的教学与文化交流经验。我们与全球多家艺术机构合作，确保行程内容的权威性与独特性。</p>
+          </div>
+          <button class="nav-link bg-blue-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-blue-700 transition" data-page="contact">加入我们</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 联系我们 -->
+    <section id="contact" class="page py-20">
+      <div class="container mx-auto px-6 max-w-lg">
+        <h2 class="text-4xl font-light text-center mb-8 tracking-wide">加入我们</h2>
+        <form class="space-y-6">
+          <input type="text" placeholder="姓名" class="w-full p-4 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-600">
+          <input type="email" placeholder="邮箱" class="w-full p-4 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-600">
+          <textarea placeholder="您的留言或申请理由（请说明您的艺术背景）" rows="4" class="w-full p-4 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-600"></textarea>
+          <button type="submit" class="w-full bg-blue-600 text-white p-4 rounded-lg font-medium hover:bg-blue-700 transition">提交申请</button>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <!-- 页脚 -->
+  <footer class="bg-gray-900 text-white py-8 text-center">
+    <p class="text-sm">&copy; 2025 艺术旅行. 专为艺术生设计。</p>
+  </footer>
+
+  <script>
+    // 页面切换逻辑
+    const pages = document.querySelectorAll('.page');
+    const navLinks = document.querySelectorAll('.nav-link');
+
+    function showPage(pageId) {
+      pages.forEach(page => page.classList.remove('active'));
+      document.getElementById(pageId).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    navLinks.forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const pageId = link.getAttribute('data-page');
+        showPage(pageId);
+      });
+    });
+
+    // 初始化显示首页
+    showPage('home');
+
+    // 卡片淡入动画
+    const fadeIns = document.querySelectorAll('.fade-in');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+
+    fadeIns.forEach(el => observer.observe(el));
+
+    // 英雄区动画
+    document.querySelectorAll('.animate-fade-in').forEach(el => {
+      el.style.opacity = 0;
+      setTimeout(() => {
+        el.style.transition = 'opacity 1s ease';
+        el.style.opacity = 1;
+      }, 100);
+    });
+  </script>
+</body>
+</html>
